@@ -1,54 +1,68 @@
-// Registro de las herramientas MCP y conexion con la logica de datos.
-import { z } from "zod";
-import { PRIORITIES, STATUSES, listTasks, createTask, filterTasks, completeTask } from "../data/tasks.js";
-
-// Respuesta compatible con MCP: contenido de tipo texto con el JSON de la tarea/lista.
-function asContent(data) {
-  return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
-}
+// Registro y ejecucion de las herramientas MCP.
+// Los esquemas (inputSchema) los valida el SDK antes de llamar al handler,
+// por eso aqui no se repiten las validaciones de Zod.
+import { listTasks, createTask, filterTasks, completeTask } from "../data/tasks.js";
+import { listTasksSchema, createTaskSchema, filterTasksSchema, completeTaskSchema } from "../schemas/taskSchemas.js";
+import { successResponse, handleToolError } from "../utils/responses.js";
 
 export function registerTaskTools(server) {
   server.registerTool(
     "list_tasks",
     {
       description: "Devuelve todas las tareas registradas. Devuelve un array vacio si no hay tareas.",
-      inputSchema: z.object({}),
+      inputSchema: listTasksSchema,
     },
-    async () => asContent(listTasks())
+    async () => {
+      try {
+        return successResponse(listTasks());
+      } catch (error) {
+        return handleToolError(error);
+      }
+    }
   );
 
   server.registerTool(
     "create_task",
     {
       description: "Crea una tarea nueva con estado inicial pending. El id se genera automaticamente.",
-      inputSchema: z.object({
-        title: z.string().describe("Titulo de la tarea"),
-        description: z.string().describe("Descripcion de la tarea"),
-        priority: z.enum(PRIORITIES).describe("Prioridad: low, medium o high"),
-      }),
+      inputSchema: createTaskSchema,
     },
-    async ({ title, description, priority }) => asContent(createTask({ title, description, priority }))
+    async ({ title, description, priority }) => {
+      try {
+        return successResponse(createTask({ title, description, priority }));
+      } catch (error) {
+        return handleToolError(error);
+      }
+    }
   );
 
   server.registerTool(
     "filter_tasks",
     {
       description: "Devuelve las tareas que tienen el estado indicado (pending o completed).",
-      inputSchema: z.object({
-        status: z.enum(STATUSES).describe("Estado a consultar: pending o completed"),
-      }),
+      inputSchema: filterTasksSchema,
     },
-    async ({ status }) => asContent(filterTasks(status))
+    async ({ status }) => {
+      try {
+        return successResponse(filterTasks(status));
+      } catch (error) {
+        return handleToolError(error);
+      }
+    }
   );
 
   server.registerTool(
     "complete_task",
     {
       description: "Marca como completada la tarea con el id indicado. Solo cambia su estado.",
-      inputSchema: z.object({
-        id: z.string().describe("Identificador de la tarea"),
-      }),
+      inputSchema: completeTaskSchema,
     },
-    async ({ id }) => asContent(completeTask(id))
+    async ({ id }) => {
+      try {
+        return successResponse(completeTask(id));
+      } catch (error) {
+        return handleToolError(error);
+      }
+    }
   );
 }

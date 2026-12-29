@@ -2,6 +2,8 @@
 // Un unico array compartido por todas las herramientas: las tareas se pierden
 // cuando el proceso del servidor finaliza (comportamiento esperado en este proyecto).
 
+import { TaskNotFoundError } from "../utils/errors.js";
+
 export const PRIORITIES = ["low", "medium", "high"];
 export const STATUSES = ["pending", "completed"];
 
@@ -37,7 +39,7 @@ export function filterTasks(status) {
 export function completeTask(id) {
   const task = tasks.find((t) => t.id === id);
   if (!task) {
-    throw new Error(`No existe una tarea con id "${id}"`);
+    throw new TaskNotFoundError(id);
   }
   task.status = "completed";
   return task;
