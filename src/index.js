@@ -1,18 +1,22 @@
-// TaskFlow MCP - Preentrega 1: inicializacion y conexion del servidor (SDK oficial v2).
+// TaskFlow MCP - configuracion e inicializacion del servidor (SDK oficial v2).
 // stdout queda reservado para los mensajes del protocolo MCP (JSON-RPC sobre stdio):
 // todo mensaje de diagnostico va por console.error().
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { registerTaskTools } from "./tools/taskTools.js";
 
 const SERVER_NAME = "taskflow-mcp";
 const SERVER_VERSION = "1.0.0";
 
 // Fabrica del servidor: serveStdio() la invoca para crear la instancia de la conexion.
 function createServer() {
-  return new McpServer(
+  const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
     { capabilities: { tools: {} } }
   );
+  // Las herramientas se registran antes de iniciar la comunicacion por stdio.
+  registerTaskTools(server);
+  return server;
 }
 
 try {
