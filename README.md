@@ -954,3 +954,8 @@ process.exit(0);
 ## Costos y requisitos externos
 
 TaskFlow MCP se desarrolla y se ejecuta completamente en local con herramientas gratuitas (Node.js, npm, el SDK oficial de MCP, Zod y MCP Inspector). **No requiere** tarjetas de crédito, servicios de hosting, API keys ni suscripciones de inteligencia artificial.
+
+## Certificado y notas
+
+- [Certificado del workshop](certificado/Certificado_Crea_tu_primer_servidor_MCP_TaskFlow_MCP_2026.pdf) (Coderhouse, 2026)
+- [Notas del workshop](NOTAS.md): qué se construyó, qué se aprendió, problemas encontrados y pendientes.
